@@ -33,13 +33,13 @@ def daily_et(tmax_f, tmin_f, energy):
     return et_mm / 25.4
 
 
-def add_water_loss(data):
+def add_water_loss(data, crop_factor=CROP_FACTOR):
     energy = sun_energy(data["date"].dt.dayofyear, LATITUDE)
-    data["water_loss_in"] = daily_et(data["tmax_f"], data["tmin_f"], energy) * CROP_FACTOR
+    data["water_loss_in"] = daily_et(data["tmax_f"], data["tmin_f"], energy) * crop_factor
     return data
 
 
-def soil_check(season, should_water):
+def soil_check(season, should_water, amount=WATER_AMOUNT, dry_limit=DRY_LIMIT):
     short = 0
     applied, wasted, dry_days = 0, 0, 0
     watered = []
@@ -48,11 +48,11 @@ def soil_check(season, should_water):
         short = max(short + row["water_loss_in"] - row["rain_in"], 0)
         if should_water(row, short):
             watered.append(row["date"])
-            applied += WATER_AMOUNT
+            applied += amount
             # runs off
-            wasted += max(WATER_AMOUNT - short, 0)
-            short = max(short - WATER_AMOUNT, 0)
-        if short > DRY_LIMIT:
+            wasted += max(amount - short, 0)
+            short = max(short - amount, 0)
+        if short > dry_limit:
             dry_days += 1
     return applied, wasted, dry_days, watered
 
@@ -62,22 +62,22 @@ def on_schedule(dates):
     return lambda row, short: row["date"] in dates
 
 
-def when_dry(row, short):
-    return short >= REFILL_AT
+def when_dry(row, short, refill_at=REFILL_AT):
+    return short >= refill_at
 
 
-def compare(data):
+def compare(data, amount=WATER_AMOUNT, refill_at=REFILL_AT, dry_limit=DRY_LIMIT):
     schedules = {
         "Timer": on_schedule(timer_days(data)["date"]),
         "Past rain only": on_schedule(rule_days(data)["date"]),
         "Knows today's rain": on_schedule(rule_days(data, sensor=True)["date"]),
-        "Soil rule": when_dry,
+        "Soil rule": lambda row, short: when_dry(row, short, refill_at),
     }
     results = {}
     for name, rule in schedules.items():
         waterings, applied, wasted, dry_days = 0, 0, 0, 0
         for season in seasons(data):
-            a, w, d, watered = soil_check(season, rule)
+            a, w, d, watered = soil_check(season, rule, amount, dry_limit)
             waterings += len(watered)
             applied += a
             wasted += w

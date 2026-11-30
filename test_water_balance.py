@@ -55,3 +55,17 @@ def test_edges():
     applied, wasted, dry_days, watered = soil_check(season, on_schedule(season["date"].iloc[[0]]))
     assert wasted == pytest.approx(0.25)
     assert dry_days == 1
+
+
+def test_settings():
+    # quarter-inch waterings
+    season = make_season([0] * 4, [0.25] * 4)
+    applied, wasted, dry_days, watered = soil_check(
+        season, lambda row, short: when_dry(row, short, 0.25), amount=0.25, dry_limit=0.2)
+    assert len(watered) == 4
+    assert applied == pytest.approx(1.0)
+    assert wasted == pytest.approx(0)
+    assert dry_days == 0
+
+    # lower dry limit
+    assert soil_check(season, on_schedule([]), dry_limit=0.2)[2] == 4
