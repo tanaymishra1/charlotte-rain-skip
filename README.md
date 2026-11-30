@@ -36,7 +36,7 @@ To compare them fairly, I ran all four schedules through the same bucket, with e
 
 ![Water used and water that ran off for each schedule](figures/water_used.png)
 
-The soil rule used 46% less water than the timer, and under all four schedules the soil never got more than an inch short. The zero runoff isn't really a finding, since the rule only waters when the soil has room for the whole 0.5 inch. The real result is that it needed about half as many waterings without the lawn drying out.
+The simulation findings showed that the soil rule used 46% less water than the timer. The findings also showed that under all four schedules the soil never got more than an inch short. Since the rule only waters when the soil has room for the whole 0.5 inch, the zero runoff that shows up isn't really a finding. The key finding from the simulation is that the soil rule needed approx. half as many waterings without the lawn drying out. The results come from simulated savings, not water measured in a real lawn. Next, I would like to implement hardware/sensors to take the simulation a further step, and check the findings.
 
 The numbers also show how close rain alone comes. Over a season the lawn loses about 31 inches and rain brings about 28. The catch is that rain comes in big storms the soil can't hold, so some watering is still needed in between.
 
