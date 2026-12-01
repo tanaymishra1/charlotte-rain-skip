@@ -60,15 +60,32 @@ So the 46% mostly comes down to how much water the lawn actually loses each day,
 
 ## How it works
 
+```mermaid
+flowchart LR
+    noaa[NOAA daily file] --> prep[prepare_data.py]
+    prep --> csv[(Charlotte 2016-2025 CSV)]
+    csv --> skip[rain_skip.py]
+    skip --> wb[water_balance.py]
+    wb --> sens[sensitivity.py]
+    skip --> model[rain_model.py]
+    skip --> charts[charts.py]
+    wb --> charts
+    sens --> charts
+```
+
+Each arrow means the next file uses the one before it.
+
 prepare_data.py reads NOAA's daily weather file for Charlotte Douglas Airport, cuts it down to 2016 through 2025, and converts NOAA's metric units to inches, °F and mph. The data folder has its own README that lists the source and what each column means.
 
 rain_skip.py simulates the timer and both rules. The timer waters every third day from April 1 to October 31. All three use the same check for "right after rain": either of the 2 days before had 0.5 inches or more. The rules wait at least 3 days between waterings and skip any day that passes that check. The second rule also skips days that get 0.5 inches or more themselves. The settings are at the top of the file if you want to try different numbers.
 
 water_balance.py estimates how much water a lawn loses each day and runs every schedule through the soil bucket. The settings at the top can be changed: 0.8 for lawn grass, 0.5 inch per watering, and 1 inch short for a dry day.
 
-charts.py makes the three charts above.
+sensitivity.py runs the timer and the soil rule again while changing one setting at a time, and prints the table in the sensitivity section.
 
-test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. GitHub runs these tests on every push.
+charts.py makes the four charts above.
+
+test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. test_sensitivity.py runs the sensitivity code on the real data and checks that the default settings still give 46.1%. GitHub runs these tests on every push.
 
 rain_model.py trains the rain model described below, cross-validates it, tests it and draws its ROC curve.
 
