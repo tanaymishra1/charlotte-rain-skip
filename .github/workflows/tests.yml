@@ -11,4 +11,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - run: pip install ruff==0.16.9
+      - run: ruff check --select F,E9,B,PLW2901 .
       - run: pytest -q
