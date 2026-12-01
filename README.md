@@ -40,9 +40,25 @@ The simulation findings showed that the soil rule used 46% less water than the t
 
 The numbers also show how close rain alone comes. Over a season the lawn loses about 31 inches and rain brings about 28. The catch is that rain comes in big storms the soil can't hold, so some watering is still needed in between.
 
+## Sensitivity of 46%
+
+The soil rule depended on a few numbers that I picked, so I ran the timer and the soil rule while modifying one setting, while keeping the rest the same, to check the sensitivity of the finding of 46%.
+
+| Setting changed | Range tested | Water saved vs timer |
+|---|---|---|
+| Crop factor (how thirsty the lawn is) | 0.6 to 1.0 | 65% to 27% |
+| Refill point | 0.3 to 0.7 in short | 18% to 54% |
+| Watering depth | 0.3 to 0.7 in | 16% to 51% |
+| Rain | 20% less to 20% more | 43% to 47% |
+| Dry day limit | 0.5 to 1.5 in | 46% every time |
+
+The most important setting I found was the crop factor. Once it got to 0.9, the timer started leaving the lawn dry on some days too (9 days at 0.9 and 85 at 1.0). A lawn that dries out faster just needs more water, whatever the schedule is. The refill point and the watering depth also need to line up. When the rule waters before the soil can hold a full watering, some of it runs off. Changing the rain by 20% either way only moved the savings a few points, and the dry day limit didn't change them at all, since it only decides which days get counted as dry.
+
+So the 46% mostly comes down to how much water the lawn actually loses each day, and that's the number I estimated instead of measured. A soil moisture sensor would measure it directly.
+
 ## How it works
 
-prepare_data.py takes NOAA's daily file for Charlotte Douglas Airport, keeps 2016 to 2025 and converts the units. The data folder has its own README with the source and columns.
+prepare_data.py reads NOAA's daily weather file for Charlotte Douglas Airport, cuts it down to 2016 through 2025, and converts NOAA's metric units to inches, °F and mph. The data folder has its own README that lists the source and what each column means.
 
 rain_skip.py simulates the timer and both rules. The timer waters every third day from April 1 to October 31. All three use the same check for "right after rain": either of the 2 days before had 0.5 inches or more. The rules wait at least 3 days between waterings and skip any day that passes that check. The second rule also skips days that get 0.5 inches or more themselves. The settings are at the top of the file if you want to try different numbers.
 
@@ -60,6 +76,7 @@ rain_model.py trains the rain model described below, cross-validates it, tests i
 pip install -r requirements.txt
 python rain_skip.py
 python water_balance.py
+python sensitivity.py
 python charts.py
 python rain_model.py
 pytest
