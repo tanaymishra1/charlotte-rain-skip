@@ -52,6 +52,8 @@ The soil rule depended on a few numbers that I picked, so I ran the timer and th
 | Rain | 20% less to 20% more | 43% to 47% |
 | Dry day limit | 0.5 to 1.5 in | 46% every time |
 
+![Water saved vs timer for each setting, changing one at a time](figures/sensitivity.png)
+
 The most important setting I found was the crop factor. Once it got to 0.9, the timer started leaving the lawn dry on some days too (9 days at 0.9 and 85 at 1.0). A lawn that dries out faster just needs more water, whatever the schedule is. The refill point and the watering depth also need to line up. When the rule waters before the soil can hold a full watering, some of it runs off. Changing the rain by 20% either way only moved the savings a few points, and the dry day limit didn't change them at all, since it only decides which days get counted as dry.
 
 So the 46% mostly comes down to how much water the lawn actually loses each day, and that's the number I estimated instead of measured. A soil moisture sensor would measure it directly.

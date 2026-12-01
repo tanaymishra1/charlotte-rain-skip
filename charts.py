@@ -2,7 +2,15 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 
 from rain_skip import load_data, recent_rain, rule_days, timer_days
+from sensitivity import TESTS, run
 from water_balance import add_water_loss, compare
+
+LABELS = {
+    "crop_factor": "Crop factor (0.6 to 1.0)",
+    "refill_at": "Refill point (0.3 to 0.7 in)",
+    "amount": "Watering depth (0.3 to 0.7 in)",
+    "rain_scale": "Rain (20% less to 20% more)",
+}
 
 
 def main():
@@ -58,6 +66,29 @@ def main():
     plt.legend(loc="lower right")
     plt.tight_layout()
     plt.savefig("figures/water_used.png", dpi=150)
+
+    # chart 4
+    default = run(data)["saved"]
+    ranges = {}
+    for name, label in LABELS.items():
+        saved = [run(data, **{name: value})["saved"] for value in TESTS[name]]
+        ranges[label] = (min(saved), max(saved))
+    # widest on top
+    order = sorted(ranges, key=lambda k: ranges[k][1] - ranges[k][0])
+    plt.figure(figsize=(8, 4))
+    for i, label in enumerate(order):
+        low, high = ranges[label]
+        plt.barh(i, high - low, left=low, color="#4a7fb5")
+        plt.text(low - 1, i, f"{low:.0f}%", va="center", ha="right")
+        plt.text(high + 1, i, f"{high:.0f}%", va="center")
+    plt.axvline(default, color="#333333", linestyle="--", label=f"Default settings ({default:.0f}%)")
+    plt.yticks(range(len(order)), order)
+    plt.xlim(0, 80)
+    plt.title("Soil rule water savings vs timer, changing one setting at a time")
+    plt.xlabel("Water saved vs timer (%)")
+    plt.legend(loc="lower right")
+    plt.tight_layout()
+    plt.savefig("figures/sensitivity.png", dpi=150)
 
     print("Saved charts to figures/")
 
