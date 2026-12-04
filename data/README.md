@@ -15,3 +15,5 @@ Columns:
 - `dewpoint_f`: average dew point, °F
 
 Humidity, pressure and dew point are missing on about 1 in 10 days, so those cells are blank.
+
+`gridmet_et0_2016_2025.csv` is daily grass reference evapotranspiration from gridMET for the 4 km grid cell around the airport. It has two columns, `date` and `et0_mm` (mm per day). gridMET calculates it with the Penman-Monteith method from gridded weather data, so it is also an estimate, not a measurement. To rebuild it, run `pip install pygridmet`, then `python get_gridmet.py` from the main folder. The download is missing December 31 in 2016, 2020 and 2024 (leap years). Those days are outside the watering season, so the comparison isn't affected.
