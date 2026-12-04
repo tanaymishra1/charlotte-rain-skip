@@ -58,6 +58,22 @@ The most important setting I found was the crop factor. Once it got to 0.9, the 
 
 So the 46% mostly comes down to how much water the lawn actually loses each day, and that's the number I estimated instead of measured. A soil moisture sensor would measure it directly.
 
+## Checking my water loss estimate
+
+My water loss estimate uses the Hargreaves method, which only needs temperature. To see how close it is, I compared it with gridMET, which calculates the same thing with the fuller Penman-Monteith method using sunlight, humidity and wind (compare_et.py).
+
+| Month | My estimate (mm/day) | gridMET (mm/day) | Difference |
+|---|---|---|---|
+| April | 4.15 | 4.62 | -10% |
+| May | 4.87 | 5.12 | -5% |
+| June | 5.61 | 5.79 | -3% |
+| July | 5.81 | 6.08 | -5% |
+| August | 4.98 | 5.00 | 0% |
+| September | 4.06 | 4.25 | -5% |
+| October | 2.92 | 3.18 | -8% |
+
+Over the whole season my estimate was 5% lower than gridMET, and the two followed each other closely from day to day (correlation 0.88). It was furthest off in April and October. When I ran the soil rule with gridMET's numbers instead of mine, it used 40.8% less water than the timer instead of 46.1%, which is still inside the range from the sensitivity check. Both are still estimates, so this doesn't replace measuring a real lawn.
+
 ## How it works
 
 ```mermaid
@@ -71,6 +87,9 @@ flowchart LR
     skip --> charts[charts.py]
     wb --> charts
     sens --> charts
+    grid[gridMET ET] --> getgm[get_gridmet.py]
+    getgm --> cmp[compare_et.py]
+    wb --> cmp
 ```
 
 Each arrow means the next file uses the one before it.
@@ -83,9 +102,11 @@ water_balance.py estimates how much water a lawn loses each day and runs every s
 
 sensitivity.py runs the timer and the soil rule again while changing one setting at a time, and prints the table in the sensitivity section.
 
+get_gridmet.py downloads gridMET's daily water loss estimate for the airport into the data folder, and compare_et.py compares it with mine month by month and runs the soil rule with it.
+
 charts.py makes the four charts above.
 
-test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. test_sensitivity.py runs the sensitivity code on the real data and checks that the default settings still give 46.1%. GitHub runs these tests on every push.
+test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. test_sensitivity.py runs the sensitivity code on the real data and checks that the default settings still give 46.1%. test_compare_et.py checks the gridMET file, the unit conversions, and the 46.1% and 40.8% results. GitHub runs these tests on every push.
 
 rain_model.py trains the rain model described below, cross-validates it, tests it and draws its ROC curve.
 
@@ -96,6 +117,7 @@ pip install -r requirements.txt
 python rain_skip.py
 python water_balance.py
 python sensitivity.py
+python compare_et.py
 python charts.py
 python rain_model.py
 pytest
@@ -125,7 +147,7 @@ I also tried more features, smaller trees, balancing the classes and a logistic 
 
 The weather data comes from one station at the airport, so it won't match every yard in Charlotte. The rain rules only look at rain and assume half an inch is enough to skip a watering. The soil rule uses an estimate of water loss, not real measurements. It assumes lawn grass, a simple bucket that fills and empties evenly, and 0.5 inch per watering, and it ignores soil type, shade and slope. The data only has daily totals, so the rules that use today's weather assume the controller waters late in the day, after the rain has fallen.
 
-I also looked for a way to check the water loss estimate. NC State's ECONet research stations calculate a fuller version of it (Penman-Monteith) using sunlight, humidity and wind. I searched Mecklenburg and the five counties around it (Union, Cabarrus, Gaston, Lincoln and Iredell), and none of them has an ECONet station. The stations there are airport, COOP and fire weather stations, and none of those measure sunlight. My next step is to compare against gridMET, a 4 km weather grid that has a daily Penman-Monteith estimate for the area around the airport. Even by checking the results against data from gridMET, the comparisons will still be of estimates and theory, not actual lawn data from an experiment, which would be possible after implementing hardware/sensors.
+I also looked for a way to check the water loss estimate. NC State's ECONet research stations calculate a fuller version of it (Penman-Monteith) using sunlight, humidity and wind. I searched Mecklenburg and the five counties around it (Union, Cabarrus, Gaston, Lincoln and Iredell), and none of them has an ECONet station. The stations there are airport, COOP and fire weather stations, and none of those measure sunlight. So I compared it against gridMET instead, a 4 km weather grid that has a daily Penman-Monteith estimate for the area around the airport (see Checking my water loss estimate above). Even by checking the results against data from gridMET, the comparisons will still be of estimates and theory, not actual lawn data from an experiment, which would be possible after implementing hardware/sensors.
 
 ## What I learned
 
