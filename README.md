@@ -2,7 +2,7 @@
 
 How often does a sprinkler timer in Charlotte, NC water right after it already rained? And how much would a simple rain-aware schedule actually save? I used 10 years of NOAA weather data (2016 to 2025) to find out.
 
-I made this as a starting point for a bigger project I have in mind: an irrigation controller that decides when to water using weather and soil data. I wanted some experience with this kind of weather data first.
+I made this to get experience with real weather data and to see how much water a smarter schedule could save.
 
 I used an AI assistant to help write and review the code.
 
@@ -19,7 +19,7 @@ I tested two rain-aware rules. Both water when it's been at least 3 days since t
 
 ![Waterings saved by each rule each year](figures/waterings_saved.png)
 
-The past-rain rule saves only about 10%, even though about 15% of timer waterings came right after rain. My first explanation was that skipped waterings just got pushed back a day or two, but that was wrong. The real reason is that the rule can't see rain that hasn't fallen yet. 51 of its 649 waterings land on days that get half an inch or more of rain. Once the rule also knows today's rain, it saves 16.9%, which is more than the 15.4%. So my irrigation controller needs to know about today's rain, not just yesterday's.
+The past-rain rule saves only about 10%, even though about 15% of timer waterings came right after rain. My first explanation was that skipped waterings just got pushed back a day or two, but that was wrong. The real reason is that the rule can't see rain that hasn't fallen yet. 51 of its 649 waterings land on days that get half an inch or more of rain. Once the rule also knows today's rain, it saves 16.9%, which is more than the 15.4%. So a smart watering rule needs to know about today's rain, not just yesterday's.
 
 ## Watering by what the soil needs
 
@@ -141,7 +141,7 @@ Using it to delay watering didn't help much either. I added it to the rule that 
 
 Only the waits where rain really came count as savings. At best that's 7 waterings over three seasons, and it cost 49 dry days to get there.
 
-I also tried more features, smaller trees, balancing the classes and a logistic regression. None of them got past an AUC of about 0.63 in cross-validation. So my models couldn't predict tomorrow's rain well from one station's daily numbers. For the irrigation controller, a real weather forecast will probably work better than a model trained only on this data.
+I also tried more features, smaller trees, balancing the classes and a logistic regression. None of them got past an AUC of about 0.63 in cross-validation. So my models couldn't predict tomorrow's rain well from one station's daily numbers. For a real watering system, a weather forecast will probably work better than a model trained only on this data.
 
 ## Limits
 
@@ -158,7 +158,6 @@ This was my first time building a simulation. I also learned how to use shift() 
 - Checking the soil estimate against a real soil moisture sensor
 - Running the same check for nearby cities
 - Testing a real weather forecast instead of my own rain model
-- Using this as a starting point for my irrigation controller
 
 ## License
 
