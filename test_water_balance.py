@@ -39,6 +39,7 @@ def test_fixed_schedule_waste():
     # 0.3 day 1, 0.5 day 5
     assert wasted == pytest.approx(0.8)
     assert dry_days == 0
+    assert [d.day for d in watered] == [1, 5]
 
 
 def test_dry_days():
@@ -53,8 +54,10 @@ def test_edges():
 
     # watered when full
     applied, wasted, dry_days, watered = soil_check(season, on_schedule(season["date"].iloc[[0]]))
+    assert applied == pytest.approx(0.5)
     assert wasted == pytest.approx(0.25)
     assert dry_days == 1
+    assert [d.day for d in watered] == [1]
 
 
 def test_settings():
