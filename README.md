@@ -6,6 +6,8 @@ I made this to get experience with real weather data and to see how much water a
 
 I used an AI assistant to help write and review the code.
 
+**Summary:** A fixed 3-day timer in Charlotte watered right after half an inch or more of rain 15.4% of the time (2016 to 2025). In simulation, watering only when the soil needs it used 46% less water than the timer with no dry days (27 to 65% less, depending on how much water the lawn loses). These results are simulated from weather data, not measured in a real lawn.
+
 ## Results
 
 A timer that waters every 3 days from April to October would water 720 times over the 10 seasons. 111 of those waterings (15.4%) came right after a day with at least half an inch of rain.
@@ -36,7 +38,7 @@ To compare them fairly, I ran all four schedules through the same bucket, with e
 
 ![Water used and water that ran off for each schedule](figures/water_used.png)
 
-The simulation findings showed that the soil rule used 46% less water than the timer. The findings also showed that under all four schedules the soil never got more than an inch short. Since the rule only waters when the soil has room for the whole 0.5 inch, the zero runoff that shows up isn't really a finding. The key finding from the simulation is that the soil rule needed approx. half as many waterings without the lawn drying out. The results come from simulated savings, not water measured in a real lawn. Next, I would like to implement hardware/sensors to take the simulation a further step, and check the findings.
+The simulation findings showed that the soil rule used 46% less water than the timer. The findings also showed that under all four schedules the soil never got more than an inch short. Since the rule only waters when the soil has room for the whole 0.5 inch, the zero runoff that shows up isn't really a finding. The key finding from the simulation is that the soil rule needed approx. half as many waterings without the lawn drying out. The results come from simulated savings, not water measured in a real lawn. Next, I want to check these findings with a real soil moisture sensor (see Next steps).
 
 The numbers also show how close rain alone comes. Over a season the lawn loses about 31 inches and rain brings about 28. The catch is that rain comes in big storms the soil can't hold, so some watering is still needed in between.
 
