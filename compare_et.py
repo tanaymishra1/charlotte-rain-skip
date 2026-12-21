@@ -29,7 +29,7 @@ def saved(data):
     results = compare(data)
     timer = results["Timer"]
     soil = results["Soil rule"]
-    return (1 - soil[1] / timer[1]) * 100, soil[0], timer[3]
+    return (1 - soil[1] / timer[1]) * 100, soil[0], timer[4]
 
 
 def main():

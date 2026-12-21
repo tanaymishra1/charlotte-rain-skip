@@ -15,6 +15,7 @@ def test_defaults(data):
     assert result["saved"] == pytest.approx(46.1, abs=0.05)
     assert result["waterings"] == 388
     assert result["runoff"] == pytest.approx(0)
+    assert result["rain_runoff"] == pytest.approx(165.2, abs=0.05)
 
 
 def test_refill_passed(data):

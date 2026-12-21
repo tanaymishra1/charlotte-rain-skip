@@ -31,14 +31,14 @@ water_balance.py treats the soil like a bucket. Each day the lawn loses some wat
 
 To compare them fairly, I ran all four schedules through the same bucket, with every watering being 0.5 inch:
 
-- Timer: 720 waterings, 36.0 in per season, 14.5 of it ran off
-- Past rain only: 649 waterings, 32.5 in per season, 11.4 ran off
-- Knows today's rain: 598 waterings, 29.9 in per season, 8.9 ran off
-- Soil rule: 388 waterings, 19.4 in per season, none ran off
+- Timer: 720 waterings, 36.0 in per season, 14.5 of it ran off, plus 18.4 in of rain
+- Past rain only: 649 waterings, 32.5 in per season, 11.4 ran off, plus 18.1 in of rain
+- Knows today's rain: 598 waterings, 29.9 in per season, 8.9 ran off, plus 18.1 in of rain
+- Soil rule: 388 waterings, 19.4 in per season, none ran off, plus 16.5 in of rain
 
 ![Water used and water that ran off for each schedule](figures/water_used.png)
 
-The simulation findings showed that the soil rule used 46% less water than the timer. The findings also showed that under all four schedules the soil never got more than an inch short. Since the rule only waters when the soil has room for the whole 0.5 inch, the zero runoff that shows up isn't really a finding. The key finding from the simulation is that the soil rule needed approx. half as many waterings without the lawn drying out. The results come from simulated savings, not water measured in a real lawn. Next, I want to check these findings with a real soil moisture sensor (see Next steps).
+The simulation findings showed that the soil rule used 46% less water than the timer. The findings also showed that under all four schedules the soil never got more than an inch short. Since the rule only waters when the soil has room for the whole 0.5 inch, the zero watering runoff that shows up isn't really a finding. Rain runoff is different. When rain falls on soil that's already full, the extra is lost, and the timer keeps the soil full more often, so about 2 more inches of rain per season were lost under the timer than under the soil rule. The model can't tell water running off the top from water draining below the roots, so "runoff" here just means water the soil couldn't hold. The key finding from the simulation is that the soil rule needed approx. half as many waterings without the lawn drying out. The results come from simulated savings, not water measured in a real lawn. Next, I want to check these findings with a real soil moisture sensor (see Next steps).
 
 The numbers also show how close rain alone comes. Over a season the lawn loses about 31 inches and rain brings about 28. The catch is that rain comes in big storms the soil can't hold, so some watering is still needed in between.
 

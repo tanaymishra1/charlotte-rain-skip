@@ -57,7 +57,7 @@ def main():
     wasted = [results[n][2] / seasons_count for n in names]
     plt.figure(figsize=(8, 4))
     plt.barh(names, used, color="#4a9b5f", label="Used by the lawn")
-    plt.barh(names, wasted, left=used, color="#b0b0b0", label="Ran off")
+    plt.barh(names, wasted, left=used, color="#b0b0b0", label="Watering that ran off")
     for i, (u, w) in enumerate(zip(used, wasted, strict=True)):
         plt.text(u + w + 0.4, i, f"{u + w:.1f} in", va="center")
     plt.title("Watering per season, Apr-Oct (average of 2016-2025)")

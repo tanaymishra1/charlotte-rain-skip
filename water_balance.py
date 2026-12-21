@@ -41,20 +41,23 @@ def add_water_loss(data, crop_factor=CROP_FACTOR):
 
 def soil_check(season, should_water, amount=WATER_AMOUNT, dry_limit=DRY_LIMIT):
     short = 0
-    applied, wasted, dry_days = 0, 0, 0
+    applied, runoff, rain_runoff, dry_days = 0, 0, 0, 0
     watered = []
     for _, row in season.iterrows():
         # rain refills
-        short = max(short + row["water_loss_in"] - row["rain_in"], 0)
+        short += row["water_loss_in"] - row["rain_in"]
+        # extra rain
+        rain_runoff += max(-short, 0)
+        short = max(short, 0)
         if should_water(row, short):
             watered.append(row["date"])
             applied += amount
             # runs off
-            wasted += max(amount - short, 0)
+            runoff += max(amount - short, 0)
             short = max(short - amount, 0)
         if short > dry_limit:
             dry_days += 1
-    return applied, wasted, dry_days, watered
+    return applied, runoff, rain_runoff, dry_days, watered
 
 
 def on_schedule(dates):
@@ -75,14 +78,15 @@ def compare(data, amount=WATER_AMOUNT, refill_at=REFILL_AT, dry_limit=DRY_LIMIT)
     }
     results = {}
     for name, rule in schedules.items():
-        waterings, applied, wasted, dry_days = 0, 0, 0, 0
+        waterings, applied, runoff, rain_runoff, dry_days = 0, 0, 0, 0, 0
         for season in seasons(data):
-            a, w, d, watered = soil_check(season, rule, amount, dry_limit)
+            a, r, rr, d, watered = soil_check(season, rule, amount, dry_limit)
             waterings += len(watered)
             applied += a
-            wasted += w
+            runoff += r
+            rain_runoff += rr
             dry_days += d
-        results[name] = (waterings, applied, wasted, dry_days)
+        results[name] = (waterings, applied, runoff, rain_runoff, dry_days)
     return results
 
 
@@ -100,12 +104,13 @@ def main():
 
     results = compare(data)
     timer_applied = results["Timer"][1]
-    print("Schedule             waterings   applied   wasted   dry days   vs timer")
-    for name, (waterings, applied, wasted, dry_days) in results.items():
+    print("Schedule             waterings   applied   watering runoff   rain runoff   dry days   vs timer")
+    for name, (waterings, applied, runoff, rain_runoff, dry_days) in results.items():
         less = "" if name == "Timer" else f"{(1 - applied / timer_applied) * 100:.1f}% less"
-        print(f"{name:<19}  {waterings:>9}   {applied:>7.1f}   {wasted:>6.1f}   "
+        print(f"{name:<19}  {waterings:>9}   {applied:>7.1f}   {runoff:>15.1f}   {rain_runoff:>11.1f}   "
               f"{dry_days:>8}   {less}")
     print(f"\n2016-2025, {years} seasons. Water amounts in inches.")
+    print("Runoff is water the soil can't hold, whether it runs off the top or drains below the roots.")
 
 
 if __name__ == "__main__":
