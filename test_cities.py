@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from rain_skip import load_city, recent_rain, timer_days
+from sensitivity import run
 from water_balance import add_water_loss, compare
 
 
@@ -38,3 +39,8 @@ def test_charlotte_results():
     results = compare(add_water_loss(data))
     assert results["Timer"][1] == pytest.approx(360)
     assert results["Soil rule"][1] == pytest.approx(194)
+
+
+@pytest.mark.parametrize("city, saved", [("miami", 70.0), ("durham", 48.6), ("charlotte", 46.1), ("san-jose", 21.3)])
+def test_city_savings(city, saved):
+    assert run(load_city(city))["saved"] == pytest.approx(saved, abs=0.05)

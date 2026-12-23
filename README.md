@@ -6,7 +6,7 @@ I made this to get experience with real weather data and to see how much water a
 
 I used an AI assistant to help write and review the code.
 
-**Summary:** A fixed 3-day timer in Charlotte watered right after half an inch or more of rain 15.4% of the time (2016 to 2025). In simulation, watering only when the soil needs it used 46% less water than the timer with no dry days (27 to 65% less, depending on how much water the lawn loses). These results are simulated from weather data, not measured in a real lawn.
+**Summary:** A fixed 3-day timer in Charlotte watered right after half an inch or more of rain 15.4% of the time (2016 to 2025). In simulation, watering only when the soil needs it used 46% less water than the timer with no dry days (27 to 65% less, depending on how much water the lawn loses). In three other cities, the same rule saved from 21% (San Jose) to 70% (Miami). These results are simulated from weather data, not measured in a real lawn.
 
 ## Results
 
@@ -76,6 +76,25 @@ My water loss estimate uses the Hargreaves method, which only needs temperature.
 
 Over the whole season my estimate was 5% lower than gridMET, and the two followed each other closely from day to day (correlation 0.88). It was furthest off in April and October. When I ran the soil rule with gridMET's numbers instead of mine, it used 40.8% less water than the timer instead of 46.1%, which is still inside the range from the sensitivity check. Both are still estimates, so this doesn't replace measuring a real lawn.
 
+## Other cities
+
+I ran the same timer and soil rule on San Jose and Durham, where I've lived, and Miami, because it's so rainy. Everything is April to October with the same settings, and all of the weather comes from airport stations (Raleigh-Durham for Durham).
+
+| City | Rain per season | Lawn water loss per season | Timer waterings right after rain | Water saved by soil rule | Range for crop factor 0.6 to 1.0 |
+|---|---|---|---|---|---|
+| Miami | 57.4 in | 28.7 in | 30.1% | 70.0% | 55% to 84% |
+| Durham | 31.7 in | 31.1 in | 18.3% | 48.6% | 31% to 66% |
+| Charlotte | 28.1 in | 31.2 in | 15.4% | 46.1% | 27% to 65% |
+| San Jose | 1.8 in | 29.7 in | 0.4% | 21.3% | 1% to 42% |
+
+![Water saved by the soil rule in each city](figures/cities.png)
+
+All four lawns lose about the same amount of water, 29 to 31 inches a season. What changes is the rain, and the rainier the city, the more the soil rule saved.
+
+San Jose is different. It hardly rains there from April to October, so skipping waterings after rain does almost nothing (0.8% saved even when the rule knows today's rain). The soil rule still saved 21% because the timer waters the same amount all season. In April and October the lawn needs less than that, so some of the water is wasted. In July it can need more, and the timer left the San Jose lawn too dry on 45 days, all in the summers of 2020 and 2024. The soil rule had no dry days in any of the four cities.
+
+San Jose's 21% is also the least certain. With a crop factor of 1.0 the soil rule saves almost nothing there, because the lawn needs nearly everything the timer gives it. Miami lawns may be watered all year, so April to October doesn't show the whole picture there.
+
 ## How it works
 
 ```mermaid
@@ -89,6 +108,7 @@ flowchart LR
     skip --> charts[charts.py]
     wb --> charts
     sens --> charts
+    sens --> cities[compare_cities.py]
     grid[gridMET ET] --> getgm[get_gridmet.py]
     getgm --> cmp[compare_et.py]
     wb --> cmp
@@ -106,9 +126,9 @@ sensitivity.py runs the timer and the soil rule again while changing one setting
 
 get_gridmet.py downloads gridMET's daily water loss estimate for the airport into the data folder, and compare_et.py compares it with mine month by month and runs the soil rule with it.
 
-charts.py makes the four charts above.
+charts.py makes the four Charlotte charts above. compare_cities.py makes the city table and chart, using every city in data/cities.csv.
 
-test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. test_sensitivity.py runs the sensitivity code on the real data and checks that the default settings still give 46.1%. test_compare_et.py checks the gridMET file, the unit conversions, and the 46.1% and 40.8% results. test_prepare_data.py checks the unit conversions and missing days on made-up station files, and test_cities.py checks that each city uses its own latitude and that Charlotte's results stay the same. GitHub runs these tests on every push.
+test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. test_sensitivity.py runs the sensitivity code on the real data and checks that the default settings still give 46.1%. test_compare_et.py checks the gridMET file, the unit conversions, and the 46.1% and 40.8% results. test_prepare_data.py checks the unit conversions and missing days on made-up station files, and test_cities.py checks that each city uses its own latitude and that the savings for all four cities stay the same. GitHub runs these tests on every push.
 
 rain_model.py trains the rain model described below, cross-validates it, tests it and draws its ROC curve.
 
@@ -121,13 +141,14 @@ python water_balance.py
 python sensitivity.py
 python compare_et.py
 python charts.py
+python compare_cities.py
 python rain_model.py
 pytest
 ```
 
 ## Run it for your city
 
-The timer, rain rules and soil rule work for other places too, as long as NOAA has a station there with daily rain and temperatures from 2016 to 2025. Here's how to do it with San Jose:
+The timer, rain rules and soil rule work for other places too, as long as NOAA has a station there with daily rain and temperatures from 2016 to 2025. Here's how I did it with San Jose. Its data is already in the repo, so you can skip to step 4 to try it:
 
 1. Find your station's ID in NOAA's [station list](https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt). It's a big page, so search it for your city's name. Airports are a good place to start, since the ones I tried had almost no missing days. San Jose's is USW00023293.
 2. Download the station's file into the data folder. The link is the same for every station except for the ID at the end: https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00023293.csv
@@ -145,6 +166,8 @@ python water_balance.py --city "San Jose"
 python sensitivity.py --city "San Jose"
 ```
 
+Your city also gets added to the table and chart the next time you run compare_cities.py.
+
 prepare_data.py saves the station's latitude, so the water loss estimate uses the right amount of sun. It also prints how many missing days it filled in, and stops if more than 5% are missing.
 
 Some things to know before trusting the numbers:
@@ -152,7 +175,7 @@ Some things to know before trusting the numbers:
 - The season is April to October, which doesn't fit places that water all year, like Miami. You can change SEASON_START and SEASON_END at the top of rain_skip.py, for example to 1 and 12. The tests expect Charlotte's season, so some will fail after that.
 - The 0.8 crop factor is for a typical lawn, and in Charlotte it changed the savings more than any other setting I tested. A different grass may need a different number.
 - I only compared the water loss estimate with gridMET for Charlotte, so I don't know how close it is in other places.
-- The charts and the rain model only use Charlotte.
+- charts.py, compare_et.py and the rain model only use Charlotte.
 
 ## Can a model look ahead?
 
@@ -187,7 +210,6 @@ This was my first time building a simulation. I also learned how to use shift() 
 ## Next steps
 
 - Checking the soil estimate against a real soil moisture sensor
-- Running the same check for nearby cities
 - Testing a real weather forecast instead of my own rain model
 
 ## License
