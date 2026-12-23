@@ -1,6 +1,8 @@
+from calendar import month_abbr
+
 import numpy as np
 
-from rain_skip import city_from_command_line, rule_days, seasons, timer_days
+from rain_skip import SEASON_END, SEASON_START, city_from_command_line, rule_days, seasons, timer_days
 
 # lawn grass
 CROP_FACTOR = 0.8
@@ -94,8 +96,9 @@ def main():
     loss = sum(season["water_loss_in"].sum() for season in in_season) / years
     rain = sum(season["rain_in"].sum() for season in in_season) / years
 
-    print(f"Lawn water loss, Apr-Oct: {loss:.1f} in per season (crop factor {CROP_FACTOR})")
-    print(f"Rain, Apr-Oct: {rain:.1f} in per season")
+    months = f"{month_abbr[SEASON_START]}-{month_abbr[SEASON_END]}"
+    print(f"Lawn water loss, {months}: {loss:.1f} in per season (crop factor {CROP_FACTOR})")
+    print(f"Rain, {months}: {rain:.1f} in per season")
     print(f"Each watering: {WATER_AMOUNT} in. Soil rule waters when {REFILL_AT} in short.")
     print(f"Dry day: soil more than {DRY_LIMIT} in short\n")
 

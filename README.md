@@ -81,7 +81,7 @@ Over the whole season my estimate was 5% lower than gridMET, and the two followe
 ```mermaid
 flowchart LR
     noaa[NOAA daily file] --> prep[prepare_data.py]
-    prep --> csv[(Charlotte 2016-2025 CSV)]
+    prep --> csv[(City 2016-2025 CSV)]
     csv --> skip[rain_skip.py]
     skip --> wb[water_balance.py]
     wb --> sens[sensitivity.py]
@@ -96,7 +96,7 @@ flowchart LR
 
 Each arrow means the next file uses the one before it.
 
-prepare_data.py reads NOAA's daily weather file for Charlotte Douglas Airport, cuts it down to 2016 through 2025, and converts NOAA's metric units to inches, °F and mph. The data folder has its own README that lists the source and what each column means.
+prepare_data.py reads NOAA's daily weather file for a station (Charlotte Douglas Airport unless you pick another), cuts it down to 2016 through 2025, and converts NOAA's metric units to inches, °F and mph. The data folder has its own README that lists the source and what each column means.
 
 rain_skip.py simulates the timer and both rules. The timer waters every third day from April 1 to October 31. All three use the same check for "right after rain": either of the 2 days before had 0.5 inches or more. The rules wait at least 3 days between waterings and skip any day that passes that check. The second rule also skips days that get 0.5 inches or more themselves. The settings are at the top of the file if you want to try different numbers.
 
@@ -108,7 +108,7 @@ get_gridmet.py downloads gridMET's daily water loss estimate for the airport int
 
 charts.py makes the four charts above.
 
-test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. test_sensitivity.py runs the sensitivity code on the real data and checks that the default settings still give 46.1%. test_compare_et.py checks the gridMET file, the unit conversions, and the 46.1% and 40.8% results. GitHub runs these tests on every push.
+test_rules.py checks the timer, both rules and the model's waiting logic on 10 made-up days where I worked out the answers by hand. There's also a check that rain at the end of March still counts for April 1. test_water_balance.py checks the sun formula against the worked example in the FAO guide and the soil bucket on made-up days. test_sensitivity.py runs the sensitivity code on the real data and checks that the default settings still give 46.1%. test_compare_et.py checks the gridMET file, the unit conversions, and the 46.1% and 40.8% results. test_prepare_data.py checks the unit conversions and missing days on made-up station files, and test_cities.py checks that each city uses its own latitude and that Charlotte's results stay the same. GitHub runs these tests on every push.
 
 rain_model.py trains the rain model described below, cross-validates it, tests it and draws its ROC curve.
 
@@ -124,6 +124,35 @@ python charts.py
 python rain_model.py
 pytest
 ```
+
+## Run it for your city
+
+The timer, rain rules and soil rule work for other places too, as long as NOAA has a station there with daily rain and temperatures from 2016 to 2025. Here's how to do it with San Jose:
+
+1. Find your station's ID in NOAA's [station list](https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt). It's a big page, so search it for your city's name. Airports are a good place to start, since the ones I tried had almost no missing days. San Jose's is USW00023293.
+2. Download the station's file into the data folder. The link is the same for every station except for the ID at the end: https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00023293.csv
+3. Turn it into a city file:
+
+```
+python prepare_data.py USW00023293 "San Jose"
+```
+
+4. Run the scripts with your city:
+
+```
+python rain_skip.py --city "San Jose"
+python water_balance.py --city "San Jose"
+python sensitivity.py --city "San Jose"
+```
+
+prepare_data.py saves the station's latitude, so the water loss estimate uses the right amount of sun. It also prints how many missing days it filled in, and stops if more than 5% are missing.
+
+Some things to know before trusting the numbers:
+
+- The season is April to October, which doesn't fit places that water all year, like Miami. You can change SEASON_START and SEASON_END at the top of rain_skip.py, for example to 1 and 12. The tests expect Charlotte's season, so some will fail after that.
+- The 0.8 crop factor is for a typical lawn, and in Charlotte it changed the savings more than any other setting I tested. A different grass may need a different number.
+- I only compared the water loss estimate with gridMET for Charlotte, so I don't know how close it is in other places.
+- The charts and the rain model only use Charlotte.
 
 ## Can a model look ahead?
 
