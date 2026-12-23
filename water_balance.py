@@ -1,9 +1,6 @@
 import numpy as np
 
-from rain_skip import load_data, rule_days, seasons, timer_days
-
-# airport station
-LATITUDE = 35.22
+from rain_skip import city_from_command_line, rule_days, seasons, timer_days
 
 # lawn grass
 CROP_FACTOR = 0.8
@@ -34,7 +31,7 @@ def daily_et(tmax_f, tmin_f, energy):
 
 
 def add_water_loss(data, crop_factor=CROP_FACTOR):
-    energy = sun_energy(data["date"].dt.dayofyear, LATITUDE)
+    energy = sun_energy(data["date"].dt.dayofyear, data["latitude"])
     data["water_loss_in"] = daily_et(data["tmax_f"], data["tmin_f"], energy) * crop_factor
     return data
 
@@ -91,7 +88,7 @@ def compare(data, amount=WATER_AMOUNT, refill_at=REFILL_AT, dry_limit=DRY_LIMIT)
 
 
 def main():
-    data = add_water_loss(load_data())
+    data = add_water_loss(city_from_command_line("Compare watering schedules with a soil water balance."))
     in_season = seasons(data)
     years = len(in_season)
     loss = sum(season["water_loss_in"].sum() for season in in_season) / years

@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 
-from rain_skip import load_data, recent_rain, rule_days, timer_days
+from rain_skip import load_city, recent_rain, rule_days, timer_days
 from sensitivity import TESTS, run
 from water_balance import add_water_loss, compare
 
@@ -14,7 +14,7 @@ LABELS = {
 
 
 def main():
-    data = load_data()
+    data = load_city()
     timer = timer_days(data)
     timer["after_rain"] = timer.apply(recent_rain, axis=1)
 
