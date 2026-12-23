@@ -1,6 +1,6 @@
 import pandas as pd
 
-from rain_skip import load_data, seasons
+from rain_skip import load_city, seasons
 from water_balance import CROP_FACTOR, add_water_loss, compare
 
 GRIDMET = "data/gridmet_et0_2016_2025.csv"
@@ -33,7 +33,7 @@ def saved(data):
 
 
 def main():
-    data = add_both(load_data(), load_gridmet())
+    data = add_both(load_city(), load_gridmet())
     season = pd.concat(seasons(data))
     by_month = season.groupby(season["date"].dt.month)[["hargreaves_mm", "et0_mm"]].mean()
 

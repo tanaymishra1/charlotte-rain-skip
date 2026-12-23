@@ -2,12 +2,12 @@ import pandas as pd
 import pytest
 
 from compare_et import CROP_FACTOR, add_both, load_gridmet, saved, use_gridmet
-from rain_skip import load_data
+from rain_skip import load_city
 
 
 @pytest.fixture(scope="module")
 def data():
-    return add_both(load_data(), load_gridmet())
+    return add_both(load_city(), load_gridmet())
 
 
 def test_gridmet_file():

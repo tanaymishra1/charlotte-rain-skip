@@ -1,12 +1,12 @@
 import pytest
 
-from rain_skip import load_data
+from rain_skip import load_city
 from sensitivity import run
 
 
 @pytest.fixture(scope="module")
 def data():
-    return load_data()
+    return load_city()
 
 
 def test_defaults(data):

@@ -1,6 +1,10 @@
+import argparse
+from pathlib import Path
+
 import pandas as pd
 
-DATA_FILE = "data/charlotte_daily_2016_2025.csv"
+DATA_DIR = Path("data")
+DATA_FILE = DATA_DIR / "charlotte_daily_2016_2025.csv"
 
 # settings
 SEASON_START = 4    # April
@@ -15,6 +19,34 @@ def load_data(path=DATA_FILE):
     # biggest rain
     recent = [data["rain_in"].shift(i) for i in range(1, LOOKBACK + 1)]
     data["rain_recent"] = pd.concat(recent, axis=1).max(axis=1).fillna(0)
+    return data
+
+
+def city_key(name):
+    # "San Jose" to san-jose
+    return "-".join(name.lower().split())
+
+
+def load_city(name="charlotte", folder=DATA_DIR):
+    cities = pd.read_csv(folder / "cities.csv", index_col="city")
+    city = city_key(name)
+    if city not in cities.index:
+        raise ValueError(f"No data for {name}. Ready to use: {', '.join(cities.index)}. "
+                         "To add a city, run prepare_data.py first.")
+    data = load_data(folder / f"{city}_daily_2016_2025.csv")
+    data["latitude"] = cities.loc[city, "latitude"]
+    return data
+
+
+def city_from_command_line(description):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--city", default="charlotte", help="a city from data/cities.csv")
+    name = parser.parse_args().city
+    try:
+        data = load_city(name)
+    except (FileNotFoundError, ValueError) as error:
+        raise SystemExit(str(error)) from None
+    print(f"City: {name.title()}\n")
     return data
 
 
@@ -48,7 +80,7 @@ def rule_days(data, sensor=False):
 
 
 def main():
-    data = load_data()
+    data = city_from_command_line("How often a sprinkler timer waters right after rain.")
     timer = timer_days(data)
     timer["after_rain"] = timer.apply(recent_rain, axis=1)
 

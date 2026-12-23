@@ -1,9 +1,9 @@
 import argparse
-from pathlib import Path
 
 import pandas as pd
 
-DATA_DIR = Path("data")
+from rain_skip import DATA_DIR, city_key
+
 START, END = "2016-01-01", "2025-12-31"
 NEEDED = ["PRCP", "TMAX", "TMIN"]
 MAX_MISSING = 5  # percent
@@ -62,7 +62,7 @@ def save_city(city, station, latitude, path):
 
 
 def prepare(station, city, folder=DATA_DIR):
-    city = "-".join(city.lower().split())
+    city = city_key(city)
     raw_file = folder / f"{station}.csv"
     if not raw_file.exists():
         raise FileNotFoundError(f"{raw_file} not found. Download it from {NOAA_URL}{station}.csv")

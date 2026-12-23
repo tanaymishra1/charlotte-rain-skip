@@ -1,4 +1,4 @@
-from rain_skip import load_data
+from rain_skip import city_from_command_line
 from water_balance import CROP_FACTOR, DRY_LIMIT, REFILL_AT, WATER_AMOUNT, add_water_loss, compare
 
 # one at a time
@@ -40,7 +40,7 @@ def run(data, crop_factor=CROP_FACTOR, refill_at=REFILL_AT, amount=WATER_AMOUNT,
 
 
 def main():
-    data = load_data()
+    data = city_from_command_line("Change one setting at a time and see how much the savings move.")
     print("Soil rule vs timer, changing one setting at a time (others at default)\n")
     print("Setting       value   water saved   soil waterings   watering runoff   rain runoff   soil dry days   timer dry days")
     for name, values in TESTS.items():
