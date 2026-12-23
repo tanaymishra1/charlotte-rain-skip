@@ -4,6 +4,10 @@
 
 To rebuild it, download the full station file from https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00013881.csv into this folder, then run `python prepare_data.py` from the main folder.
 
+The same script works for other NOAA stations. Download that station's file into this folder, then give the script the station ID and a city name, like `python prepare_data.py USW00023293 "San Jose"`. If a few days are missing, rain is counted as 0 and temperatures are filled in from the days around them, and it prints how many days that was. If more than 5% of the days are missing, it stops, since the results wouldn't mean much. The other scripts only use Charlotte's data for now.
+
+`cities.csv` lists each city's station and latitude.
+
 Columns:
 
 - `date`
