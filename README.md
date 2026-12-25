@@ -1,4 +1,4 @@
-# charlotte-rain-skip
+# rain-skip
 
 How often does a sprinkler timer in Charlotte, NC water right after it already rained? And how much would a simple rain-aware schedule actually save? I used 10 years of NOAA weather data (2016 to 2025) to find out.
 
