@@ -27,7 +27,7 @@ The past-rain rule saves only about 10%, even though about 15% of timer watering
 
 The rain rules only skip waterings. The rest of the time they still water every 3 days, whether the lawn needs it or not. So I tried a rule that waters by need instead.
 
-water_balance.py treats the soil like a bucket. Each day the lawn loses some water, which I estimate from that day's high and low temperature and how much sun Charlotte gets that time of year (the Hargreaves method from the FAO irrigation guide). Rain refills the bucket, and anything past full runs off. The soil rule waters 0.5 inch whenever the soil is at least 0.5 inch short.
+water_balance.py treats the soil like a bucket. Each day the lawn loses some water, which I estimate from that day's high and low temperature and how much sun the city gets that time of year (the Hargreaves method from the FAO irrigation guide). Rain refills the bucket, and anything past full runs off. The soil rule waters 0.5 inch whenever the soil is at least 0.5 inch short.
 
 To compare them fairly, I ran all four schedules through the same bucket, with every watering being 0.5 inch:
 
@@ -199,9 +199,9 @@ I also tried more features, smaller trees, balancing the classes and a logistic 
 
 ## Limits
 
-The weather data comes from one station at the airport, so it won't match every yard in Charlotte. The rain rules only look at rain and assume half an inch is enough to skip a watering. The soil rule uses an estimate of water loss, not real measurements. It assumes lawn grass, a simple bucket that fills and empties evenly, and 0.5 inch per watering, and it ignores soil type, shade and slope. The data only has daily totals, so the rules that use today's weather assume the controller waters late in the day, after the rain has fallen.
+The weather data comes from one airport station per city, so it won't match every yard there. The rain rules only look at rain and assume half an inch is enough to skip a watering. The soil rule uses an estimate of water loss, not real measurements. It assumes lawn grass, a simple bucket that fills and empties evenly, and 0.5 inch per watering, and it ignores soil type, shade and slope. The data only has daily totals, so the rules that use today's weather assume the controller waters late in the day, after the rain has fallen.
 
-I also looked for a way to check the water loss estimate. NC State's ECONet research stations calculate a fuller version of it (Penman-Monteith) using sunlight, humidity and wind. I searched Mecklenburg and the five counties around it (Union, Cabarrus, Gaston, Lincoln and Iredell), and none of them has an ECONet station. The stations there are airport, COOP and fire weather stations, and none of those measure sunlight. So I compared it against gridMET instead, a 4 km weather grid that has a daily Penman-Monteith estimate for the area around the airport (see Checking my water loss estimate above). Even by checking the results against data from gridMET, the comparisons will still be of estimates and theory, not actual lawn data from an experiment, which would be possible after implementing hardware/sensors.
+I also looked for a way to check the water loss estimate for Charlotte. NC State's ECONet research stations calculate a fuller version of it (Penman-Monteith) using sunlight, humidity and wind. I searched Mecklenburg and the five counties around it (Union, Cabarrus, Gaston, Lincoln and Iredell), and none of them has an ECONet station. The stations there are airport, COOP and fire weather stations, and none of those measure sunlight. So I compared it against gridMET instead, a 4 km weather grid that has a daily Penman-Monteith estimate for the area around the airport (see Checking my water loss estimate above). Even by checking the results against data from gridMET, the comparisons will still be of estimates and theory, not actual lawn data from an experiment, which would be possible after implementing hardware/sensors.
 
 ## What I learned
 
